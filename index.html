@@ -126,6 +126,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g6);box-
 .msg.no{display:block;background:#fdeceb;color:#8c1d18;border:1px solid #f1b4b0}
 .msg.warn{display:block;background:#fff6dc;color:#6b4e00;border:1px solid #ecd48a}
 #sbtn{width:100%;padding:15px}
+/* Payment */
+.pay{background:var(--g0);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:6px 0 18px}
+.pay h3{font-size:1.1rem;margin-bottom:6px}
+.pay p{color:var(--mut);font-size:.96rem;line-height:1.65}
+.plogos{display:flex;gap:12px;align-items:center;margin:10px 0}
+.plogos img{width:46px;height:46px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.pnum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1.5px dashed var(--g6);border-radius:12px;padding:10px 14px;margin:8px 0}
+.pnum b{font:700 1.4rem "Noto Serif Bengali",serif;letter-spacing:.06em;color:var(--g8);direction:ltr}
+.pnum button{border:0;background:var(--g6);color:#fff;border-radius:999px;padding:6px 16px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
+.pamt{font-weight:700;color:var(--g8);margin:6px 0}
+.qrbox{text-align:center;margin-top:12px}
+.qrbox img{width:min(300px,100%);margin:8px auto 0;border-radius:12px;border:1px solid var(--line)}
+.pay ol{padding-left:22px;color:var(--mut);font-size:.95rem;margin-top:8px}
 /* Footer */
 footer{background:var(--g9);color:#cfe6d9;padding:40px 0 24px;font-size:.96rem}
 footer h3{color:#fff;font-size:1.2rem;margin-bottom:6px}
@@ -242,6 +255,20 @@ footer .gold{color:var(--gold)}
     <div class="err" data-e="qty"></div></div>
    <div class="f"><label for="note">বিশেষ নির্দেশনা <small>(ঐচ্ছিক)</small></label><textarea id="note" name="note" rows="2"></textarea></div>
    <div class="hp" aria-hidden="true"><label>এই ঘর ফাঁকা রাখুন<input id="website" tabindex="-1" autocomplete="off"></label></div>
+   <div class="pay">
+    <h3>পেমেন্ট পদ্ধতি (অগ্রিম)</h3>
+    <p>নিচের নম্বরে <strong>বিকাশ / নগদ / রকেটে সেন্ড মানি</strong> করুন, অথবা বাংলা QR স্ক্যান করে যেকোনো অ্যাপ দিয়ে পেমেন্ট করুন। তারপর নিচের ঘরগুলোতে ট্রানজেকশন তথ্য দিন।</p>
+    <div class="plogos"><img src="pay-bkash.png" alt="বিকাশ" width="46" height="46"><img src="pay-nagad.png" alt="নগদ" width="46" height="46"><img src="pay-rocket.png" alt="রকেট" width="46" height="46"></div>
+    <div class="pnum"><span>সেন্ড মানি নম্বর:</span><b id="payNum"></b><button type="button" id="payCopy">কপি করুন</button></div>
+    <div class="pamt">পাঠাতে হবে: <span id="payAmt">—</span></div>
+    <div class="qrbox"><strong>অথবা বাংলা QR দিয়ে পেমেন্ট করুন</strong><img src="bangla-qr.jpg" alt="বাংলা QR পেমেন্ট কোড" width="300" height="372" loading="lazy"></div>
+    <ol><li>বিকাশ/নগদ/রকেট অ্যাপে "সেন্ড মানি" বা বাংলা QR স্ক্যান করুন।</li><li>উপরের মোট টাকার পরিমাণ লিখে PIN দিন।</li><li>পেমেন্ট শেষে পাওয়া ট্রানজেকশন আইডি (TrxID) নিচে লিখুন।</li></ol>
+    <div class="f" style="margin-top:14px"><label for="payMethod">কোন মাধ্যমে পেমেন্ট করেছেন?</label><select id="payMethod" required><option value="">নির্বাচন করুন</option><option>বিকাশ</option><option>নগদ</option><option>রকেট</option><option>বাংলা QR</option></select><div class="err" data-e="payMethod"></div></div>
+    <div class="two">
+     <div class="f"><label for="payFrom">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="payFrom" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" required><div class="err" data-e="payFrom"></div></div>
+     <div class="f"><label for="trx">ট্রানজেকশন আইডি (TrxID)</label><input id="trx" type="text" autocomplete="off" autocapitalize="characters" placeholder="যেমন: 8N7A6D5EE7" required><div class="err" data-e="trx"></div></div>
+    </div>
+   </div>
    <div class="total" aria-live="polite">
     <div class="row"><span>বইয়ের মূল্য (<span id="tq">১</span> কপি)</span><span id="tsub">—</span></div>
     <div class="row" id="trowD" style="display:none"><span>ডেলিভারি চার্জ</span><span id="tdel"></span></div>
@@ -277,6 +304,7 @@ footer .gold{color:var(--gold)}
 var CONFIG = {
   // --- ব্যাকএন্ড: Google Apps Script Web App URL (সেটআপ গাইড দেখুন). ফাঁকা থাকলে অর্ডার নেওয়া হবে না ---
   APPS_SCRIPT_URL: "",
+  payNumber: "01612169165", // বিকাশ/নগদ/রকেট সেন্ড মানি নম্বর
 
   // --- প্রকাশনী / ব্র্যান্ড ---
   brand: "MCQ Review",
@@ -400,10 +428,15 @@ function calc(){var q=Math.min(Math.max(getQty(),0),50);
   if(!priceOk){$("#tsub").textContent="—";$("#ttot").textContent="—";return}
   $("#tsub").textContent=taka(q*CONFIG.price);
   if(del){$("#trowD").style.display="flex";$("#tdel").textContent=taka(del)}else if(CONFIG.freeDelivery){$("#trowD").style.display="flex";$("#tdel").textContent="ফ্রী"}
-  $("#ttot").textContent=taka(q*CONFIG.price+(q?del:0))}
+  $("#ttot").textContent=taka(q*CONFIG.price+(q?del:0));$("#payAmt").textContent=taka(q*CONFIG.price+(q?del:0))}
 $("#plus").onclick=function(){qtyEl.value=Math.min(getQty()+1,50);calc()};
 $("#minus").onclick=function(){qtyEl.value=Math.max(getQty()-1,1);calc()};
 qtyEl.addEventListener("input",calc);calc();
+$("#payNum").textContent=CONFIG.payNumber;
+$("#payCopy").onclick=function(){var b=this,t=CONFIG.payNumber;
+  function ok(){b.textContent="কপি হয়েছে ✓";setTimeout(function(){b.textContent="কপি করুন"},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){})}
+  else{var i=document.createElement("input");i.value=t;document.body.appendChild(i);i.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(i)}};
 
 /* ---------- বিভাগ / জেলা ---------- */
 var dv=$("#division"),dt=$("#district");
@@ -433,12 +466,16 @@ function setErr(k,m){var e=$('[data-e="'+k+'"]');if(e)e.textContent=m||"";var f=
 function validate(){var ok=true,v={};
   v.name=$("#name").value.trim();v.phone=normPhone($("#phone").value);v.division=dv.value;v.district=dt.value;
   v.upazila=$("#upazila").value.trim();v.address=$("#address").value.trim();v.qty=getQty();v.note=$("#note").value.trim();
+  v.payMethod=$("#payMethod").value;v.payFrom=normPhone($("#payFrom").value);v.trx=$("#trx").value.trim().toUpperCase().replace(/\s+/g,"");
   var chk=[["name",v.name.length>=3,"আপনার পূর্ণ নাম লিখুন"],
    ["phone",!!v.phone,"সঠিক মোবাইল নম্বর দিন (যেমন 01712345678)"],
    ["division",!!v.division,"বিভাগ নির্বাচন করুন"],["district",!!v.district,"জেলা নির্বাচন করুন"],
    ["upazila",v.upazila.length>=2,"উপজেলা/থানার নাম লিখুন"],
    ["address",v.address.length>=10,"সম্পূর্ণ ঠিকানা লিখুন (কমপক্ষে ১০ অক্ষর)"],
-   ["qty",v.qty>=1&&v.qty<=50,"পরিমাণ ১ থেকে ৫০ এর মধ্যে হতে হবে"]];
+   ["qty",v.qty>=1&&v.qty<=50,"পরিমাণ ১ থেকে ৫০ এর মধ্যে হতে হবে"],
+   ["payMethod",!!v.payMethod,"পেমেন্টের মাধ্যম নির্বাচন করুন"],
+   ["payFrom",!!v.payFrom,"যে নম্বর থেকে টাকা পাঠিয়েছেন তা সঠিকভাবে দিন"],
+   ["trx",/^[A-Z0-9]{6,20}$/.test(v.trx),"সঠিক ট্রানজেকশন আইডি দিন (৬-২০ অক্ষর, ইংরেজি অক্ষর/সংখ্যা)"]];
   var first=null;chk.forEach(function(c){setErr(c[0],c[1]?"":c[2]);if(!c[1]){ok=false;if(!first)first=c[0]}});
   if(first)document.getElementById(first).focus();
   return ok?v:null}
