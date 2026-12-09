@@ -130,7 +130,10 @@ function doPost(e) {
 // ---------- রেটিং ও রিভিউ ----------
 var REVIEW_SHEET = 'Reviews';
 var REVIEW_HEADERS = ['সময়', 'রিভিউ আইডি', 'নাম', 'রেটিং', 'মন্তব্য', 'স্ট্যাটাস'];
-var APPROVED = 'অনুমোদিত';   // এই শব্দ লিখলে রিভিউ ওয়েবসাইটে দেখাবে
+var APPROVED = 'প্রকাশিত';     // এই স্ট্যাটাসের রিভিউ ওয়েবসাইটে দেখায়
+var HIDDEN   = 'লুকানো';       // কোনো রিভিউ সরাতে চাইলে স্ট্যাটাস ঘরে এই শব্দ লিখুন
+var PENDING  = 'যাচাই বাকি';   // সন্দেহজনক (লিংকসহ) রিভিউ এখানে থাকে, চাইলে "প্রকাশিত" লিখে দেখাতে পারেন
+var MAX_REVIEWS_PER_HOUR = 20; // স্প্যাম ঠেকাতে ঘণ্টায় সর্বোচ্চ রিভিউ
 
 function reviewSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -152,6 +155,10 @@ function handleReview_(d) {
   if (name.length < 2 || comment.length < 10 || !(rating >= 1 && rating <= 5) || !id) {
     return json_({ ok: false, error: 'invalid' });
   }
+  // স্প্যাম ঠেকাতে ঘণ্টায় সীমা
+  var cache = CacheService.getScriptCache();
+  var n = parseInt(cache.get('rv_count') || '0', 10);
+  if (n >= MAX_REVIEWS_PER_HOUR) return json_({ ok: false, error: 'busy' });
   var sh = reviewSheet_();
   var last = sh.getLastRow();
   if (last > 1) {
@@ -161,16 +168,20 @@ function handleReview_(d) {
       if (String(rows[i][1]) === name && String(rows[i][3]) === comment) return json_({ ok: true, duplicate: true });
     }
   }
-  sh.appendRow([new Date(), id, safe_(name), rating, safe_(comment), 'অপেক্ষমাণ']);
+  // সরাসরি প্রকাশ হবে; তবে লিংক/ইমেইল থাকলে স্প্যাম ধরে নিয়ে "যাচাই বাকি" রাখা হয়
+  var spam = /(https?:|www\.|\.com|\.net|\.xyz|\.info|@)/i.test(name + ' ' + comment);
+  var status = spam ? PENDING : APPROVED;
+  sh.appendRow([new Date(), id, safe_(name), rating, safe_(comment), status]);
+  cache.put('rv_count', String(n + 1), 3600);
+  cache.remove('reviews_v1');
   if (NOTIFY_EMAIL) {
     try {
-      MailApp.sendEmail(NOTIFY_EMAIL, 'নতুন রিভিউ (যাচাই বাকি)',
+      MailApp.sendEmail(NOTIFY_EMAIL, 'নতুন রিভিউ (' + status + ')',
         'নাম: ' + name + '\nরেটিং: ' + rating + '/5\nমন্তব্য: ' + comment +
-        '\n\nপ্রকাশ করতে Sheet-এর "Reviews" ট্যাবে স্ট্যাটাস ঘরে "' + APPROVED + '" লিখুন।');
+        '\n\nসরাতে চাইলে Sheet-এর "Reviews" ট্যাবে স্ট্যাটাস ঘরে "' + HIDDEN + '" লিখুন।');
     } catch (mailErr) {}
   }
-  CacheService.getScriptCache().remove('reviews_v1');
-  return json_({ ok: true });
+  return json_({ ok: true, published: !spam });
 }
 
 function reviewsSummary_() {

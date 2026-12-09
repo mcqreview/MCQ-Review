@@ -288,7 +288,7 @@ footer .gold{color:var(--gold)}
     <div class="f"><label for="rText">আপনার মতামত</label><textarea id="rText" rows="4" maxlength="500" placeholder="বইটি সম্পর্কে আপনার অভিজ্ঞতা লিখুন"></textarea><div class="err" data-e="rText"></div></div>
     <input id="rWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
     <button class="btn" id="rSend" type="submit">রিভিউ জমা দিন</button>
-    <p style="color:var(--mut);font-size:.9rem">জমা দেওয়া রিভিউ যাচাইয়ের পর এখানে প্রকাশিত হবে।</p>
+    <p style="color:var(--mut);font-size:.9rem">রিভিউ জমা দিলেই এখানে সবার জন্য দেখা যাবে।</p>
    </form>
    <div class="msg" id="rMsg" style="margin:0 20px 20px"></div>
    <div class="rlist" id="rList"></div>
@@ -588,9 +588,11 @@ function renderReviews(d){
     it.appendChild(top);it.appendChild(p);list.appendChild(it)})
 }
 renderReviews({count:0,avg:0,dist:[0,0,0,0,0],reviews:[]});
-if(CONFIG.APPS_SCRIPT_URL){
-  fetch(CONFIG.APPS_SCRIPT_URL+"?action=reviews").then(function(r){return r.json()})
+function loadReviews(){
+  if(!CONFIG.APPS_SCRIPT_URL)return;
+  fetch(CONFIG.APPS_SCRIPT_URL+"?action=reviews&t="+Date.now()).then(function(r){return r.json()})
    .then(function(d){if(d&&d.ok)renderReviews(d)}).catch(function(){})}
+loadReviews();
 
 var pick=$("#rPick");
 for(var i=1;i<=5;i++){(function(i){var b=document.createElement("button");b.type="button";b.textContent="★";
@@ -618,7 +620,8 @@ $("#rForm").addEventListener("submit",function(ev){
    .then(function(r){return r.json()})
    .then(function(d){clearTimeout(to);
      if(d&&d.ok){try{localStorage.setItem("lastReviewT",String(Date.now()))}catch(e){}
-       rshow("ok","ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাইয়ের পর এখানে প্রকাশিত হবে।");
+       rshow("ok",d.published===false?"ধন্যবাদ! আপনার রিভিউ জমা হয়েছে, কিছুক্ষণের মধ্যে যাচাই করে প্রকাশ করা হবে।":"ধন্যবাদ! আপনার রিভিউ প্রকাশিত হয়েছে।");
+       if(d.published!==false)loadReviews();
        $("#rForm").reset();rPick=0;$$("button",pick).forEach(function(x){x.className=""});$("#rForm").hidden=true;
        rBusy=false;sb.disabled=false;sb.textContent="রিভিউ জমা দিন";return}
      throw new Error("x")})
