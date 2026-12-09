@@ -19,15 +19,22 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0e4037">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/SolaimanLipi.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{
+  font-family:"SolaimanLipi";
+  src:url("fonts/SolaimanLipi.ttf") format("truetype");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+</style>
 <style>
 :root{/* MCQ Review লোগো ও ব্যানারের রং */--g9:#03281c;--g8:#0e4037;--bn:#03412c;--g6:#318219;--gold:#e0b93c;--g1:#e9f4e6;--g0:#f5faf3;--ink:#17231d;--mut:#55655c;--line:#d5e5da;--err:#b3261e;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",sans-serif;color:var(--ink);background:#fff;line-height:1.75;font-size:17px;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:"Noto Serif Bengali","Hind Siliguri",serif;line-height:1.4;color:var(--g8)}
+body{font-family:"SolaimanLipi","Noto Sans Bengali","Kalpurush",sans-serif;color:var(--ink);background:#fff;line-height:1.75;font-size:17px;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"SolaimanLipi","Noto Sans Bengali",sans-serif;font-weight:700;line-height:1.4;color:var(--g8)}
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
@@ -43,7 +50,7 @@ h2{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:10px}
 /* Header */
 header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
-.brand{font:700 1.15rem "Noto Serif Bengali",serif;color:var(--g8);text-decoration:none;display:flex;align-items:center;gap:8px}
+.brand{font:700 1.15rem "SolaimanLipi","Noto Sans Bengali",sans-serif;color:var(--g8);text-decoration:none;display:flex;align-items:center;gap:8px}
 .logo{width:46px;height:46px;border-radius:50%;flex:none}
 nav ul{display:flex;gap:22px;list-style:none;align-items:center}
 nav a{text-decoration:none;font-weight:500;color:var(--mut)}nav a:hover{color:var(--g8)}
@@ -78,7 +85,7 @@ nav a{text-decoration:none;font-weight:500;color:var(--mut)}nav a:hover{color:va
 .tag30{position:absolute;top:4px;right:2px;width:clamp(84px,24%,120px);height:auto;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25));pointer-events:none}
 .off{display:none!important}
 .meta{color:var(--mut);margin-bottom:6px}
-.price{font:700 2rem "Noto Serif Bengali",serif;color:var(--g6);margin:10px 0 14px}
+.price{font:700 2rem "SolaimanLipi","Noto Sans Bengali",sans-serif;color:var(--g6);margin:10px 0 14px}
 .cols{display:grid;gap:22px;margin-top:26px}
 @media(min-width:640px){.cols{grid-template-columns:1fr 1fr}}
 .box{background:var(--g0);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
@@ -113,7 +120,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g6);box-
 .qty input{text-align:center;width:80px}
 .total{background:var(--g1);border-radius:12px;padding:14px 16px;margin:6px 0 18px}
 .total .row{display:flex;justify-content:space-between;color:var(--mut);font-size:.95rem}
-.total .sum{display:flex;justify-content:space-between;font:700 1.25rem "Noto Serif Bengali",serif;color:var(--g8)}
+.total .sum{display:flex;justify-content:space-between;font:700 1.25rem "SolaimanLipi","Noto Sans Bengali",sans-serif;color:var(--g8)}
 .hp{position:absolute;left:-9999px;height:0;overflow:hidden}
 .msg{margin-top:16px;padding:14px 16px;border-radius:12px;display:none;font-weight:500}
 .msg.ok{display:block;background:#e3f6ea;color:#0d5a31;border:1px solid #9fd8b6}
@@ -176,7 +183,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g6);box-
 .plogos{display:flex;gap:12px;align-items:center;margin:10px 0}
 .plogos img{width:46px;height:46px;border-radius:10px;object-fit:contain;background:#fff;border:1px solid var(--line)}
 .pnum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1.5px dashed var(--g6);border-radius:12px;padding:10px 14px;margin:8px 0}
-.pnum b{font:700 1.4rem "Noto Serif Bengali",serif;letter-spacing:.06em;color:var(--g8);direction:ltr}
+.pnum b{font:700 1.4rem "SolaimanLipi","Noto Sans Bengali",sans-serif;letter-spacing:.06em;color:var(--g8);direction:ltr}
 .pnum button{border:0;background:var(--g6);color:#fff;border-radius:999px;padding:6px 16px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
 .pamt{font-weight:700;color:var(--g8);margin:6px 0}
 .qrbox{text-align:center;margin-top:12px}
